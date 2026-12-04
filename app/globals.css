@@ -127,15 +127,23 @@ html.lenis body {
     color: var(--color-text);
     transition: color 0.3s;
   }
+  /* At rest the underline is a fixed 1.5rem stub, the same on every link however long its
+     text (a share of the width made side-by-side links read as half-drawn). Hover draws the rest. */
+  .text-link::before,
   .text-link::after {
     content: "";
     position: absolute;
     left: 0;
-    right: 0;
     bottom: 0;
     height: 1px;
     background: var(--color-gold);
-    transform: scaleX(var(--u, 0.22));
+  }
+  .text-link::before {
+    width: min(1.5rem, 100%);
+  }
+  .text-link::after {
+    right: 0;
+    transform: scaleX(var(--u, 0));
     transform-origin: 0 50%;
     transition: transform 0.6s var(--ease-out-expo);
   }
@@ -463,9 +471,9 @@ button {
 }
 .room-shade {
   background:
-    linear-gradient(180deg, color-mix(in oklab, var(--color-secondary) 78%, transparent), transparent 42%),
-    radial-gradient(60% 55% at 50% 50%, color-mix(in oklab, var(--color-secondary) 55%, transparent), transparent 75%),
-    linear-gradient(180deg, transparent 55%, color-mix(in oklab, var(--color-secondary) 80%, transparent));
+    linear-gradient(180deg, color-mix(in oklab, var(--color-secondary) 55%, transparent), transparent 30%),
+    radial-gradient(46% 40% at 50% 50%, color-mix(in oklab, var(--color-secondary) 42%, transparent), transparent 80%),
+    linear-gradient(180deg, transparent 62%, color-mix(in oklab, var(--color-secondary) 78%, transparent));
 }
 
 /* [06] The colonnade under the headline: darker at the centre where the type sits. */
@@ -475,31 +483,46 @@ button {
     linear-gradient(180deg, var(--color-secondary), transparent 22%, transparent 78%, var(--color-secondary));
 }
 
-/* Photography in the house grade (see GradedImage). */
+/* Photography in the house grade (see GradedImage). Two tones:
+   warm (default): daylight kept, colour muted toward sandstone, a breath of the royal green.
+   Client steer 2026-12-04: the low-key grade read too dark, "feels negative".
+   deep: the original low-key monochrome, kept for the colonnade in [06] (approved as is). */
 .graded {
   background: var(--color-secondary);
 }
-.graded-img {
+.graded-tint,
+.graded::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.graded::after {
+  content: "";
+  background: radial-gradient(80% 60% at 50% 35%, color-mix(in oklab, var(--color-gold-light) 22%, transparent), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+.graded--warm .graded-img {
+  filter: saturate(0.72) sepia(0.1) contrast(1.04) brightness(0.97);
+}
+.graded--warm .graded-tint {
+  background:
+    linear-gradient(180deg, transparent 55%, color-mix(in oklab, var(--color-secondary) 28%, transparent)),
+    var(--color-primary);
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+}
+
+.graded--deep .graded-img {
   /* Low-key: the room is lit, not bright. Highlights stay, mid-tones sink. */
   filter: grayscale(1) contrast(1.28) brightness(0.74);
 }
-.graded-tint {
-  position: absolute;
-  inset: 0;
+.graded--deep .graded-tint {
   background:
     linear-gradient(180deg, transparent 40%, color-mix(in oklab, var(--color-secondary) 55%, transparent)),
     var(--color-primary);
   mix-blend-mode: multiply;
   opacity: 0.62;
-  pointer-events: none;
-}
-.graded::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(80% 60% at 50% 35%, color-mix(in oklab, var(--color-gold-light) 22%, transparent), transparent 70%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
 }
 
 /* A lockup that assembles on scroll (08) skips the load-time assembly. */
@@ -973,4 +996,30 @@ textarea.field-input {
   background:
     radial-gradient(90% 70% at 30% 20%, color-mix(in oklab, var(--color-primary-raised) 55%, var(--color-secondary)), transparent 70%),
     var(--color-secondary);
+}
+
+/* [03] The principles as a Scroll Stack (React Bits pattern). Paper cards on the green;
+   on desktop with motion each card holds with position: sticky, a step lower than the
+   one before, so the stack keeps a visible edge of every card beneath it. */
+.stack {
+  display: grid;
+  gap: 1px;
+}
+.stack-face {
+  background: var(--color-text);
+  transform-origin: 50% 0;
+}
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  html:not(.no-motion) .stack {
+    gap: 14svh;
+    /* The finished stack holds for a beat before the section moves on. */
+    padding-bottom: 18svh;
+  }
+  html:not(.no-motion) .stack-card {
+    position: sticky;
+    top: calc(16svh + var(--i) * 1.75rem);
+  }
+  html:not(.no-motion) .stack-face {
+    will-change: transform;
+  }
 }

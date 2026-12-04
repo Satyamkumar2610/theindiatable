@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { MarkPieces } from "@/components/motif/MarkPieces";
 import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
-import { idea, people, stages } from "@/content/site";
+import { idea, stages } from "@/content/site";
 import { useMotion } from "@/lib/use-motion";
 
 const [L1, L2] = idea.headline.split(/(?<=\.)\s/);
@@ -96,16 +96,6 @@ export function Idea() {
               </span>
             ))}
           </p>
-          <div className="mt-14 flex flex-col gap-4 border-t border-hairline pt-8">
-            <span className="stage-label">{idea.creditLabel}</span>
-            <span className="flex flex-wrap gap-x-8 gap-y-2">
-              {people.founders.map((f) => (
-                <a key={f.slug} href="#people" className="text-link label">
-                  {f.name}
-                </a>
-              ))}
-            </span>
-          </div>
         </div>
       </div>
     </Section>

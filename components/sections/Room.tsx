@@ -5,8 +5,9 @@ import { GradedImage } from "@/components/ui/GradedImage";
 import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { room, stages } from "@/content/site";
+import { warmImages } from "@/lib/motion";
 import { useMotion } from "@/lib/use-motion";
-import tableImg from "@/public/images/conference-table.jpg";
+import royalDiningHall from "@/public/images/royal-dining-hall.jpg";
 
 const [FROM, TO] = room.number.display.split("–");
 
@@ -30,6 +31,7 @@ export function Room() {
     // While it counts, "20" stands alone at the centre; the group settles as "–30" arrives.
     const countB = q(".count-b")[0] as HTMLElement;
     const alone = () => countB.offsetWidth / 2;
+    warmImages(img);
 
     if (c.desktop) {
       gsap
@@ -56,7 +58,7 @@ export function Room() {
       .fromTo(img, { scale: 1.3 }, { scale: 1, duration: 2.2, ease: "expo.out" }, 0)
       .fromTo(counter, { v: 0 }, { v: room.number.from, duration: 1.4, ease: "power2.out", onUpdate: write }, 0.2)
       .fromTo(q(".room-count"), { x: alone }, { x: 0, duration: 0.9, ease: "expo.inOut" }, 1.3)
-      .fromTo(q(".count-b"), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "expo.out" }, 1.4)
+      .fromTo(q(".count-b"), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "expo.out" }, 1.85)
       .fromTo(q(".room-unit"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, 1.3)
       .fromTo(q(".room-seg"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: "power2.out" }, 0.5);
   });
@@ -77,7 +79,7 @@ export function Room() {
         <div className="scene-pin relative px-6 pb-32 md:px-10 lg:h-svh lg:overflow-hidden lg:p-0">
           <div className="room-aperture relative aspect-[4/5] w-full overflow-hidden md:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto">
             <GradedImage
-              src={tableImg}
+              src={royalDiningHall}
               alt={room.imageAlt}
               fill
               sizes="100vw"

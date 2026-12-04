@@ -6,14 +6,15 @@ import { GradedImage } from "@/components/ui/GradedImage";
 import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { conversation, stages } from "@/content/site";
+import { warmImages } from "@/lib/motion";
 import { useMotion } from "@/lib/use-motion";
 import pen from "@/public/images/pen.jpg";
 import hall from "@/public/images/hall.jpg";
 import column from "@/public/images/column.jpg";
-import chairs from "@/public/images/chairs.jpg";
+import diningRoom from "@/public/images/dining-room-red-chairs.jpg";
 
 /** One photograph per beat, in the order of conversation.cards. */
-const PHOTOS: StaticImageData[] = [pen, hall, column, chairs];
+const PHOTOS: StaticImageData[] = [pen, hall, column, diningRoom];
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 /**
@@ -33,6 +34,7 @@ export function Conversation() {
       const beats = q(".conv-beat") as HTMLElement[];
       const frames = q(".conv-frame") as HTMLElement[];
       const imgs = frames.map((f) => f.querySelector(".graded-img"));
+      warmImages(q(".conv-frame img"));
       const n = beats.length;
 
       gsap.set(beats.slice(1), { opacity: 0.28 });

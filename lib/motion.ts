@@ -23,3 +23,16 @@ export const canUseWebGL = () => {
   if (nav.connection?.saveData) return false;
   return (navigator.hardwareConcurrency ?? 2) > 4;
 };
+
+/**
+ * Photographs that a scene keeps fully clipped (inset 50%, inset 100%) are not
+ * decoded until the frame they first show, so the reveal stalls for a beat.
+ * Load and decode them ahead, once the scene is set up (page idle, after load).
+ */
+export const warmImages = (imgs: ArrayLike<Element>) => {
+  Array.from(imgs).forEach((el) => {
+    if (!(el instanceof HTMLImageElement)) return;
+    el.loading = "eager";
+    el.decode?.().catch(() => {});
+  });
+};

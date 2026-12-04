@@ -91,8 +91,6 @@ export const idea = {
     "The idea is simple: put the people building India's enterprises in the same room as the people shaping India's policies.",
   /** The two constituencies. Used as the two sides of the mark in 02. */
   sides: ["The people building India's enterprises", "The people shaping India's policies"],
-  /** Structural credit linking to the founders (interface copy; names come from people.founders). */
-  creditLabel: "Convened by the founding team",
 } as const;
 
 export const distinction = {
@@ -100,25 +98,31 @@ export const distinction = {
   principles: [
     {
       title: "Influence, not titles",
+      imageAlt: "A private library, leather armchairs set before the shelves.",
       /** AUDIENCE PIVOT: client to approve. */
       body: "A carefully selected cohort of industrialists, business leaders, investors and founders who are already building, financing and shaping India's economy.",
     },
     {
       title: "Direct, candid conversation",
+      imageAlt: "Two carved chairs facing each other across a small table.",
       body: "Closed-door interaction with Union Ministers, senior policymakers and eminent public leaders: substantive exchange rather than ceremonial networking.",
     },
     {
       title: "A two-way exchange",
+      imageAlt: "A state dining room, chairs on both sides of one long table.",
       /** AUDIENCE PIVOT: client to approve. */
       body: "Policymakers gain a direct window into the ambitions and realities of Indian enterprise; business leaders gain access to decision-makers and a deeper understanding of policy and national priorities.",
     },
     {
       title: "A network, not a guest list",
+      imageAlt: "A columned banquet hall, long tables set beneath chandeliers.",
       body: "Participants stay connected across Tables, creating a cross-sector community whose relationships and conversations continue well beyond an individual gathering.",
     },
   ],
   /** Not rendered on home: it repeated the headline's device and cost a screen (hierarchy pass, 2026-11-25). */
   closing: "No stages. No panels. No audience.",
+  /** Illustrative photograph (CC0, see public/images/CREDITS.md); not an India Table gathering. */
+  imageAlt: "A long conference table under a carved wooden ceiling, its chairs drawn in, lit by wall sconces.",
 } as const;
 
 export const room = {
@@ -131,7 +135,7 @@ export const room = {
   segments: ["Industrialists", "Business leaders", "Investors", "Founders"],
   link: { label: "How participants are selected", href: "/principles#selection" },
   /** Illustrative photograph (CC0, see public/images/CREDITS.md); not an India Table gathering. */
-  imageAlt: "A long conference table in a dark room, every chair drawn in, empty.",
+  imageAlt: "A long table laid in a gilded hall beneath crystal chandeliers.",
 } as const;
 
 export const conversation = {
@@ -155,7 +159,7 @@ export const conversation = {
     {
       label: "Conversation",
       line: "No long speeches or panels; the emphasis is on dialogue and exchange.",
-      imageAlt: "Chairs drawn up to a table, facing one another.",
+      imageAlt: "A dining table set for tea, carved chairs drawn up around it.",
     },
   ],
   /** TODO: confirm with client that the Chatham House Rule applies. */

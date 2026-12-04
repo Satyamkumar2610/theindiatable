@@ -52,6 +52,7 @@ export function Beyond() {
       <div className="beyond-band relative isolate flex h-[92svh] items-center overflow-hidden lg:h-[118svh]">
         <GradedImage
           src={colonnade}
+          tone="deep"
           alt={beyond.imageAlt}
           fill
           sizes="100vw"

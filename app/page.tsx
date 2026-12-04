@@ -1,5 +1,4 @@
 import { Footer } from "@/components/layout/Footer";
-import { IndexRail } from "@/components/nav/IndexRail";
 import { SectionSeams } from "@/components/providers/SectionSeams";
 import { Nav } from "@/components/nav/Nav";
 import { Arrival } from "@/components/sections/Arrival";
@@ -15,7 +14,6 @@ export default function Home() {
   return (
     <>
       <Nav />
-      <IndexRail />
       <SectionSeams />
       <main id="main">
         <Arrival />
