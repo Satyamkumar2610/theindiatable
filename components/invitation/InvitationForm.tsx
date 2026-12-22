@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from "reac
 import { useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
 import { useLenis } from "lenis/react";
 import { Seal } from "@/components/brand/Seal";
+import { Arrow } from "@/components/ui/LinkArrow";
 import { sendInvitationRequest } from "@/app/(pages)/invitation/actions";
 import { engagement, invitation, invitationForm as copy } from "@/content/site";
 import { emptyValues, fieldStep, INTENTS, validateStep, type FieldErrors, type InvitationValues } from "@/lib/invitation";
@@ -181,7 +182,7 @@ export function InvitationForm() {
       {/* The rail: where you are, and the way back. */}
       <div className="lg:col-span-4">
         <div className="lg:sticky lg:top-28">
-          <p className="label text-gold-light lg:hidden" aria-hidden="true">
+          <p className="label text-gold-light lg:hidden">
             {copy.stepOf(Math.min(step + 1, STEPS.length), STEPS.length)}
           </p>
           <ol className="step-rail" aria-label={copy.title}>
@@ -239,8 +240,8 @@ export function InvitationForm() {
 
             <fieldset>
               <legend className="sr-only">{current.label}</legend>
-              <p className="step-in label text-gold-light">{copy.stepOf(step + 1, STEPS.length)}</p>
-              <h2 ref={heading} tabIndex={-1} className="step-in mt-6 font-display text-statement text-text outline-none">
+              <p className="step-in label hidden text-gold-light lg:block">{copy.stepOf(step + 1, STEPS.length)}</p>
+              <h2 ref={heading} tabIndex={-1} className="step-in font-display text-statement text-text outline-none lg:mt-6">
                 {current.id === "intent" && copy.intentQuestion}
                 {current.id === "you" && copy.youQuestion}
                 {current.id === "note" && copy.noteQuestion[intent || "seat"]}
@@ -253,7 +254,7 @@ export function InvitationForm() {
                     <span id="intent-q" className="sr-only">
                       {copy.intentQuestion}
                     </span>
-                    <div className="grid gap-px bg-hairline">
+                    <div className="divide-y divide-hairline border-y border-hairline">
                       {engagement.intents.map((it) => (
                         <label key={it.intent} className="step-in choice">
                           <input id={`intent-${it.intent}`} type="radio" value={it.intent} className="sr-only" {...reg("intent")} />
@@ -373,7 +374,10 @@ export function InvitationForm() {
             <div className="step-in mt-14 flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
               {step > 0 ? <TextButton onClick={() => go(step - 1)}>{copy.actions.back}</TextButton> : <span />}
               {step < STEPS.length - 1 ? (
-                <TextButton type="submit">{copy.actions.next}</TextButton>
+                <TextButton type="submit">
+                  {copy.actions.next}
+                  <Arrow />
+                </TextButton>
               ) : (
                 // The one gold action, named for what it does.
                 <button type="submit" className="btn-invite" disabled={pending} aria-busy={pending}>

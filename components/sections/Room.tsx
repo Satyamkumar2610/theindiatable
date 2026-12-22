@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { GradedImage } from "@/components/ui/GradedImage";
-import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { room, stages } from "@/content/site";
 import { warmImages } from "@/lib/motion";
@@ -24,7 +23,9 @@ export function Room() {
   useMotion(root, (el, { gsap }, c) => {
     const q = gsap.utils.selector(el);
     const countA = q(".count-a")[0] as HTMLElement;
-    const counter = { v: 0 };
+    // Two digits from the first frame: a lone "1" on the photograph reads as a mistake.
+    const START = 10;
+    const counter = { v: START };
     const write = () => (countA.textContent = String(Math.round(counter.v)));
     const aperture = q(".room-aperture");
     const img = q(".room-aperture .graded-img");
@@ -42,7 +43,7 @@ export function Room() {
         .fromTo(aperture, { clipPath: "inset(26% 37% 26% 37%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, 0)
         .fromTo(img, { scale: 1.5 }, { scale: 1, duration: 0.62, ease: "power2.out" }, 0)
         .fromTo(q(".room-shade"), { opacity: 0.35 }, { opacity: 1, duration: 0.4 }, 0.2)
-        .fromTo(counter, { v: 0 }, { v: room.number.from, duration: 0.48, ease: "power1.out", onUpdate: write }, 0.04)
+        .fromTo(counter, { v: START }, { v: room.number.from, duration: 0.48, ease: "power1.out", onUpdate: write }, 0.04)
         .fromTo(q(".room-count"), { x: alone }, { x: 0, duration: 0.14, ease: "power2.inOut" }, 0.52)
         .fromTo(q(".count-b"), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.12, ease: "power2.out" }, 0.54)
         .fromTo(q(".room-unit"), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power2.out" }, 0.6)
@@ -56,7 +57,7 @@ export function Room() {
       .timeline({ scrollTrigger: { trigger: q(".room-stage")[0], start: "top 75%" } })
       .fromTo(aperture, { clipPath: "inset(14% 18% 14% 18%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "expo.out" })
       .fromTo(img, { scale: 1.3 }, { scale: 1, duration: 2.2, ease: "expo.out" }, 0)
-      .fromTo(counter, { v: 0 }, { v: room.number.from, duration: 1.4, ease: "power2.out", onUpdate: write }, 0.2)
+      .fromTo(counter, { v: START }, { v: room.number.from, duration: 1.4, ease: "power2.out", onUpdate: write }, 0.2)
       .fromTo(q(".room-count"), { x: alone }, { x: 0, duration: 0.9, ease: "expo.inOut" }, 1.3)
       .fromTo(q(".count-b"), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "expo.out" }, 1.85)
       .fromTo(q(".room-unit"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, 1.3)
@@ -66,8 +67,7 @@ export function Room() {
   return (
     <Section ref={root} stage={stage} ground="black">
       <div className={`${container} pt-40 pb-20 lg:pt-56 lg:pb-28`}>
-        <RunningHead stage={stage} />
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <h2 id="room-title" className="font-display text-h2 text-text lg:col-span-7">
             {room.headline}
           </h2>
@@ -96,7 +96,7 @@ export function Room() {
                 <span className="count-a inline-block min-w-[2ch] text-right tabular-nums">{FROM}</span>
                 <span className="count-b inline-block">–{TO}</span>
               </span>
-              <span className="room-unit label mt-6 block text-gold-light" aria-hidden="true">
+              <span className="room-unit label mt-6 block text-text" aria-hidden="true">
                 {room.numberLabel}
               </span>
             </p>

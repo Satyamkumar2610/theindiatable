@@ -8,6 +8,8 @@ import { loadMotion } from "@/lib/motion-loader";
  * For every seam, scrubbed to the scroll (Lenis is the only smoothing layer):
  *   1. the gold hairline on the incoming stage draws outward from the centre;
  *   2. the stage that is leaving dims into the incoming stage's ground as it rises over it.
+ *      Green and black only: cream over black (or black over cream) mixes to a flat grey,
+ *      so a seam that touches a paper section is a clean cut with nothing laid over it.
  * Transforms and opacity only. Without motion (reduced motion, or GSAP failing to
  * load) the hairline is simply there and nothing dims.
  */
@@ -41,9 +43,10 @@ export function SectionSeams() {
                 },
               );
             }
-            if (veil) {
+            const paper = stage.classList.contains("paper") || prev.classList.contains("paper");
+            if (veil && !paper) {
               // The leaving stage dissolves into the next room's own ground (green or black),
-              // never to a flat grey. Read from the section's token-based background.
+              // read from the section's token-based background.
               gsap.set(veil, { backgroundColor: getComputedStyle(stage).backgroundColor });
               gsap.fromTo(
                 veil,

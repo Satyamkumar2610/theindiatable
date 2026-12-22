@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useLenis } from "lenis/react";
-import { Seal } from "@/components/brand/Seal";
 import { InviteButton } from "@/components/ui/Button";
 import { nav, stages } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -141,7 +140,7 @@ export function IndexOverlay({
             type="button"
             data-autofocus
             onClick={onClose}
-            className="fade label -ml-2 flex items-center gap-3 justify-self-start p-2 text-text hover:text-gold-light"
+            className="fade label -ml-2 flex min-h-11 items-center gap-3 justify-self-start p-2 text-text hover:text-gold-light"
           >
             <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M4 4l12 12M16 4L4 16" />
@@ -151,40 +150,55 @@ export function IndexOverlay({
         </div>
 
         <div className="mx-auto grid w-full max-w-[90rem] flex-1 gap-14 px-6 pt-8 pb-12 md:px-10 lg:grid-cols-[1fr_22rem] lg:gap-24 lg:pt-12">
-          <ol className="flex flex-col">
-            {stages.map((s) => (
-              <li key={s.id} className="overflow-hidden border-b border-hairline first:border-t">
-                <a
-                  href={`/#${s.id}`}
+          <ul className="flex flex-col lg:justify-center">
+            {nav.pages.map((p) => (
+              <li key={p.href} className="overflow-hidden border-b border-hairline first:border-t">
+                <Link
+                  href={p.href}
+                  aria-current={pathname === p.href ? "page" : undefined}
                   onClick={(e) => {
-                    e.preventDefault();
-                    go(s.id);
+                    if (p.href === "/" && pathname === "/") {
+                      e.preventDefault();
+                      go("arrival");
+                    } else onClose();
                   }}
-                  className="item group flex w-full items-baseline gap-5 py-3 text-left md:gap-8 md:py-3.5"
+                  className="item group block w-full py-5 text-left md:py-7"
                 >
-                  <span className="label w-8 shrink-0 text-gold-light">{s.number}</span>
-                  <span className="font-display text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.1] text-text transition-[color,transform] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2 group-hover:text-gold-light group-focus-visible:text-gold-light">
-                    {s.name}
+                  <span className="block font-display text-h2 text-text transition-[color,transform] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2 group-hover:text-gold-light group-focus-visible:text-gold-light group-aria-[current=page]:text-gold-light">
+                    {p.label}
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
-          </ol>
+          </ul>
 
-          <div className="fade flex flex-col justify-end gap-12">
-            <ul className="flex flex-col gap-2">
-              {nav.pages.map((p) => (
-                <li key={p.href}>
-                  <Link href={p.href} onClick={onClose} className="text-link label">
-                    {p.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-col items-start gap-10">
-              <Seal className="hidden w-40 lg:block" />
-              <InviteButton href={nav.cta.href}>{nav.cta.label}</InviteButton>
+          <div className="fade flex flex-col justify-between gap-12 lg:justify-center lg:gap-16">
+            <div>
+              <p id="index-sections" className="text-text-soft">
+                {nav.sectionsLabel}
+              </p>
+              <ul aria-labelledby="index-sections" className="mt-3 flex flex-col">
+                {stages
+                  .filter((s) => nav.sections.includes(s.id))
+                  .map((s) => (
+                    <li key={s.id}>
+                      <a
+                        href={`/#${s.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          go(s.id);
+                        }}
+                        className="flex min-h-11 items-center font-display text-[1.5rem] leading-tight text-text transition-colors duration-300 hover:text-gold-light focus-visible:text-gold-light"
+                      >
+                        {s.name}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
             </div>
+            <InviteButton href={nav.cta.href} className="self-start">
+              {nav.cta.label}
+            </InviteButton>
           </div>
         </div>
       </div>

@@ -83,7 +83,7 @@ export function Nav() {
             onClick={openIndex}
             onPointerEnter={loadOverlay}
             onFocus={loadOverlay}
-            className="label group/i -ml-2 flex items-center gap-3 justify-self-start p-2 text-text transition-colors hover:text-gold-light"
+            className="label group/i -ml-2 flex min-h-11 items-center gap-3 justify-self-start p-2 text-text transition-colors hover:text-gold-light"
           >
             <span className="flex w-5 flex-col gap-[5px]" aria-hidden="true">
               <span className="h-px w-full bg-current" />
@@ -96,7 +96,7 @@ export function Nav() {
             href="/"
             aria-label={brand.title}
             translate="no"
-            className="nav-brand flex items-center gap-3 p-2 text-gold transition-opacity duration-700 group-data-[brand=false]:pointer-events-none group-data-[brand=false]:opacity-0"
+            className="nav-brand flex min-h-11 items-center gap-3 p-2 text-gold transition-opacity duration-700 group-data-[brand=false]:pointer-events-none group-data-[brand=false]:opacity-0"
           >
             <Monogram flat className="h-6 w-auto md:h-7" />
             <Wordmark className="hidden h-3 w-auto sm:block md:h-[0.85rem]" />
@@ -105,7 +105,7 @@ export function Nav() {
           <Link
             href={nav.cta.href}
             aria-label={nav.cta.label}
-            className="label -mr-2 justify-self-end p-2 text-text transition-colors hover:text-gold-light"
+            className="label -mr-2 flex min-h-11 items-center justify-self-end p-2 text-text transition-colors hover:text-gold-light"
           >
             <span className="md:hidden">{nav.ctaShort}</span>
             <span className="hidden md:inline">{nav.cta.label}</span>

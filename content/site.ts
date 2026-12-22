@@ -16,8 +16,7 @@ export type StageId =
 
 export type Stage = {
   id: StageId;
-  number: string;
-  /** Short name used in the index rail / overlay. */
+  /** Short name used in the menu. */
   name: string;
 };
 
@@ -29,8 +28,8 @@ export const brand = {
   title: "The India Table — A Leadership Forum",
   /** AUDIENCE PIVOT (user direction, 2026-11-24): established leaders, not young leaders. Client to approve wording. */
   description:
-    "A curated, high-trust forum where India's industrialists, business leaders and investors meet the policymakers and public leaders shaping the country.",
-  footerLine: "Connecting the people building India's economy with the people shaping its policy.",
+    "A curated, high-trust forum where India’s industrialists, business leaders and investors meet the policymakers and public leaders shaping the country.",
+  footerLine: "Connecting the people building India’s economy with the people shaping its policy.",
   sealRing: "THE INDIA TABLE · BY INVITATION · A LEADERSHIP FORUM · ",
   /** TODO: client to supply the public contact address. Not rendered while it starts with TODO. */
   contactEmail: "TODO: contact email",
@@ -38,27 +37,30 @@ export const brand = {
 } as const;
 
 export const stages: readonly Stage[] = [
-  { id: "arrival", number: "01", name: "The Arrival" },
-  { id: "idea", number: "02", name: "The Idea" },
-  { id: "distinction", number: "03", name: "The Distinction" },
-  { id: "room", number: "04", name: "The Room" },
-  { id: "conversation", number: "05", name: "The Conversation" },
-  { id: "beyond", number: "06", name: "Beyond the Table" },
-  { id: "people", number: "07", name: "The People Behind It" },
-  { id: "engagement", number: "08", name: "Engagement" },
+  { id: "arrival", name: "The Arrival" },
+  { id: "idea", name: "The Idea" },
+  { id: "distinction", name: "The Distinction" },
+  { id: "room", name: "The Room" },
+  { id: "conversation", name: "The Conversation" },
+  { id: "beyond", name: "Beyond the Table" },
+  { id: "people", name: "The People Behind It" },
+  { id: "engagement", name: "Engagement" },
 ] as const;
-
-export const eyebrow = (s: Stage) => `[ ${s.number} — ${s.name.toUpperCase()} ]`;
 
 export const nav = {
   index: "Index",
   close: "Close",
   enquire: "Enquire",
   skip: "Skip to content",
+  /** The menu leads with these; the home sections are listed under them. */
   pages: [
+    { label: "Home", href: "/" },
     { label: "The People", href: "/people" },
     { label: "Principles", href: "/principles" },
   ],
+  sectionsLabel: "On the home page",
+  /** The opening is "Home", the founders have a page, and the close is the invitation button. */
+  sections: ["idea", "distinction", "room", "conversation", "beyond"] satisfies StageId[] as StageId[],
   cta: { label: "Request an invitation", href: "/invitation" },
   /** Short form for the nav on phones; the full label stays as the accessible name. */
   ctaShort: "Invitation",
@@ -74,7 +76,7 @@ export const arrival = {
   headline: "A" as "A" | "B",
   /** AUDIENCE PIVOT: client to approve. */
   subline:
-    "A curated, high-trust forum where India's industrialists, business leaders and investors meet the policymakers and public leaders shaping the country.",
+    "A curated, high-trust forum where India’s industrialists, business leaders and investors meet the policymakers and public leaders shaping the country.",
   cta: { label: "Request an invitation", href: "/invitation" },
   secondary: { label: "Discover the idea", href: "#idea" },
   /** Interface cue on desktop, not client copy. */
@@ -85,12 +87,12 @@ export const idea = {
   headline: "Two constituencies. One room.",
   /** AUDIENCE PIVOT: rewritten from the concept note's "generation" framing. Client to approve. */
   manifesto:
-    "The India Table puts the people building India's enterprises in the same room as the people shaping India's policies, giving policymakers a direct window into the ambitions and realities of Indian business, and giving business leaders a deeper understanding of the decisions that will shape the environment in which they build.",
+    "The India Table puts the people building India’s enterprises in the same room as the people shaping India’s policies, giving policymakers a direct window into the ambitions and realities of Indian business, and giving business leaders a deeper understanding of the decisions that will shape the environment in which they build.",
   /** Not rendered on home: it repeated the manifesto word for word (hierarchy pass, 2026-11-25). Kept for /principles or press use. */
   pullQuote:
-    "The idea is simple: put the people building India's enterprises in the same room as the people shaping India's policies.",
+    "The idea is simple: put the people building India’s enterprises in the same room as the people shaping India’s policies.",
   /** The two constituencies. Used as the two sides of the mark in 02. */
-  sides: ["The people building India's enterprises", "The people shaping India's policies"],
+  sides: ["The people building India’s enterprises", "The people shaping India’s policies"],
 } as const;
 
 export const distinction = {
@@ -100,7 +102,7 @@ export const distinction = {
       title: "Influence, not titles",
       imageAlt: "A private library, leather armchairs set before the shelves.",
       /** AUDIENCE PIVOT: client to approve. */
-      body: "A carefully selected cohort of industrialists, business leaders, investors and founders who are already building, financing and shaping India's economy.",
+      body: "A carefully selected cohort of industrialists, business leaders, investors and founders who are already building, financing and shaping India’s economy.",
     },
     {
       title: "Direct, candid conversation",
@@ -170,8 +172,8 @@ export const conversation = {
 export const beyond = {
   /** AUDIENCE PIVOT: rewritten from "a bridge to young India". Client to approve. */
   headline: "A lasting bridge between enterprise and government.",
-  body: "Over time, The India Table can become a structured bridge between government and the leaders building India's economy: an ongoing channel to the people who create jobs, deploy capital and build industries, and a credible network that can contribute to consultations, policy dialogue and international economic exchange.",
-  line: "A room India's most serious business leaders genuinely want to be in, because the people around the table matter.",
+  body: "Over time, The India Table can become a structured bridge between government and the leaders building India’s economy: an ongoing channel to the people who create jobs, deploy capital and build industries, and a credible network that can contribute to consultations, policy dialogue and international economic exchange.",
+  line: "A room India’s most serious business leaders genuinely want to be in, because the people around the table matter.",
   /** Illustrative photograph (CC0, see public/images/CREDITS.md). */
   imageAlt: "A colonnade of stone arches running on into the light.",
 } as const;
@@ -181,7 +183,7 @@ export type Founder = {
   name: string;
   oneLiner: string;
   bio: string[];
-  /** Path under /public. TODO: client to supply portraits; until then the card shows initials. */
+  /** Path under /public. Without one the card shows initials. TODO: client to supply Yashowardhan Tiwari's portrait. */
   portrait?: string;
 };
 
@@ -198,20 +200,23 @@ export const people = {
     {
       slug: "sidharth-sethi",
       name: "Sidharth Sethi",
-      oneLiner: "Founder & Chairperson, Oxford India Forum",
+      oneLiner: "Founder & Chairperson, Oxford India Forum; Founder & CEO, Surya Bridge",
+      portrait: "/images/people/sidharth-sethi.jpg",
       bio: [
-        "Building a boutique investment bank focused on private equity deal syndication and mergers & acquisitions, with a sectoral focus on energy transition, advanced manufacturing and AI applications.",
-        "Founder and Chairperson of the Oxford India Forum, one of the world's largest India-focused university platforms. Vice-chairperson of the youth wing of the Indian Chamber of Commerce and executive committee member of the Young Leaders Council at the All India Management Association. Advisor to U.S.-based healthcare venture builder Redesign Health.",
-        "Master's degree from the University of Oxford (Dean's List); studied at The Doon School, where he served as School Captain.",
+        "Founder and CEO of Surya Bridge, a boutique investment bank focused on private equity deal syndication and mergers & acquisitions, with a sectoral focus on energy transition, advanced manufacturing and AI applications.",
+        "Founder and Chairperson of the Oxford India Forum, one of the world’s largest India-focused university platforms. Vice-chairperson of the youth wing of the Indian Chamber of Commerce and executive committee member of the Young Leaders Council at the All India Management Association. Advisor to U.S.-based healthcare venture builder Redesign Health.",
+        "MBA from the University of Oxford (Dean’s List); studied at The Doon School, where he served as School Captain.",
       ],
     },
     {
       slug: "suneel-bishnoi",
       name: "Suneel Bishnoi",
-      oneLiner: "Convener, Rajasthan Young Thinkers Forum",
+      oneLiner: "President, Rajasthan Thinkers Forum",
+      portrait: "/images/people/suneel-bishnoi.webp",
       bio: [
-        "A businessman based in Jodhpur. Convener of the Rajasthan Young Thinkers Forum and part of the founding team of Sapience, a boutique foreign policy think tank.",
-        "Formerly an active full-time volunteer of the Rashtriya Swayamsevak Sangh.",
+        "National Executive Member of the Bharatiya Janata Yuva Morcha (BJYM). President of the Rajasthan Thinkers Forum, the Rajasthan chapter of the India Foundation.",
+        "Senior Fellow and Trustee of Sapience Network, a global think tank registered in Norway, Paris and India, working to build a global ecosystem of policymakers, leaders, influencers, entrepreneurs and changemakers. Trustee of the Global Institution for Transformative Action (GITA) Foundation.",
+        "Works on outreach (Vishesh Sampark) for the Rashtriya Swayamsevak Sangh (RSS) under the guidance of Shri Ravi Kumar Iyer, Senior RSS Pracharak, member of the RSS Sampark All India Outreach Team and former Joint Coordinator of the Hindu Swayamsevak Sangh. Former RSS Pracharak (Jodhpur and Phalodi).",
       ],
     },
     {
@@ -219,8 +224,12 @@ export const people = {
       name: "Yashowardhan Tiwari",
       oneLiner: "Program Manager, Office of the Vice Chancellor, Rishihood University",
       bio: [
-        "B.A. LL.B. (Hons.) (2020) and LL.M. (2022, Silver Medalist, Batch Rank 2) from Jindal Global Law School, O.P. Jindal Global University, where he was a Graduate Research Immersion Program Scholar. Formerly a Research Fellow at India Foundation.",
-        "Currently Program Manager, Office of the Vice Chancellor, Rishihood University, helping build the thought leadership of the Rashtram School of Public Leadership. Primarily interested in constitutional law, public policy in India and decolonial studies.",
+        "B.A. LL.B. (Hons.) graduate (Batch of 2020) of Jindal Global Law School (JGLS), O.P. Jindal Global University. After a brief period as a Graduate Research Immersion Program (GRIP) Scholar at JGLS, he completed his LL.M. (General Legal Studies) there as a Silver Medalist, ranked second in the 2021–22 cohort.",
+        "Formerly a Research Fellow at India Foundation, one of the leading non-governmental think tanks shaping India’s foreign policy, where he played a central role in the Centre for Constitutional & Legal Studies (CCLS) and was at the forefront of ideating and organising several national and international conferences.",
+        "He was part of the core organising team for the 6th Indian Ocean Conference 2023, organised by India Foundation in collaboration with the Ministry of External Affairs, Government of India, and the Ministry of Foreign Affairs, Government of Bangladesh. He also worked in the core organising teams of the 12th Young Thinkers’ Meet 2023, the Symposium on “India’s Nationalist Traditions”, the Conference on “Bharatiya View of Conservatism”, the International Conference on “Integral Humanism: Perspectives of Deendayal Upadhyay and Jacques Maritain”, and the 13th Young Thinkers’ Meet 2024.",
+        "Currently Program Manager in the Office of the Vice Chancellor at Rishihood University, where his primary mandate is to help shape the university’s thought leadership in public policy and governance. He also oversees publication work at the Rashtram School of Public Leadership.",
+        "Previously, as Program Manager for Public Policy at Rashtram, he played an instrumental role in reviving its flagship experiential public policy programme, the Good Governance Yatra. He curated its 8th edition, covering Delhi and Uttar Pradesh, which studied good governance projects across both through field visits and interactions with senior administrative and government functionaries.",
+        "A columnist for several mainstream media portals, with many academic and semi-academic publications to his credit. With a solid grounding in academic research and sharp networking skills, he sits at the intersection of public policy and law, and intends to build durable networks for generating social impact at scale.",
       ],
     },
   ] satisfies Founder[],
@@ -228,6 +237,9 @@ export const people = {
 
 export const engagement = {
   headline: "The table is set.",
+  /** Text alternative for the closing scene (TableFilm), a rendered room and not a venue. Thirty is the upper end of room.number. */
+  tableAlt:
+    "A long dining table laid for thirty in a green panelled room, lit by candles. At the near end one chair has been drawn back.",
   body: "Participation is by invitation. If you would like to be considered, to nominate someone, or to partner with The India Table, write to us.",
   intents: [
     { intent: "seat", label: "Request a seat", href: "/invitation?intent=seat" },
@@ -380,14 +392,15 @@ export const invitationForm = {
 
 export const footer = {
   links: [
+    { label: "The People", href: "/people" },
     { label: "Principles", href: "/principles" },
-    /** TODO: privacy page not in the brief's page list; links to the privacy section of /principles. */
+    /** Links to the privacy section of /principles. Hidden until the client supplies that copy (Footer). */
     { label: "Privacy", href: "/principles#privacy" },
   ],
 } as const;
 
 export const notFound = {
-  line: "This room doesn't exist.",
+  line: "This room doesn’t exist.",
   link: { label: "Return to the table", href: "/" },
 } as const;
 

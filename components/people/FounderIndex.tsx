@@ -7,12 +7,13 @@ import { scrollToTarget } from "@/lib/scroll";
 /**
  * The founders as a ruled index: each row is a name and a role. On hover or
  * focus the gold seat takes its place before the name and the name steps in.
+ * `flush`: nothing stands between it and the page's gold rule, which becomes its top rule.
  */
-export function FounderIndex({ founders, label }: { founders: readonly Founder[]; label: string }) {
+export function FounderIndex({ founders, label, flush = false }: { founders: readonly Founder[]; label: string; flush?: boolean }) {
   const lenis = useLenis();
   return (
-    <nav aria-label={label} className="mt-16 lg:mt-20">
-      <ol className="border-t border-hairline">
+    <nav aria-label={label} className={flush ? "" : "mt-16 lg:mt-20"}>
+      <ol className={flush ? "" : "border-t border-hairline"}>
         {founders.map((f) => (
           <li key={f.slug} className="border-b border-hairline">
             <a

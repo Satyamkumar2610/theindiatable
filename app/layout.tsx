@@ -27,7 +27,10 @@ const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// The public address: link previews and canonical links are built from it. NEXT_PUBLIC_SITE_URL wins;
+// on Vercel the project's production domain stands in, so a preview never points at localhost.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { GradedImage } from "@/components/ui/GradedImage";
-import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { beyond, stages } from "@/content/site";
 import { useMotion } from "@/lib/use-motion";
@@ -62,10 +61,9 @@ export function Beyond() {
         <span className="beyond-shade pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
 
         <div className={`${container} text-center`}>
-          <RunningHead stage={stage} />
           <h2
             id="beyond-title"
-            className="beyond-title mx-auto mt-12 max-w-[18ch] font-display text-h2 text-text"
+            className="beyond-title mx-auto max-w-[18ch] font-display text-h2 text-text"
           >
             {beyond.headline}
           </h2>

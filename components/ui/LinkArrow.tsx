@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 type Dir = "right" | "down";
 
-function Arrow({ dir }: { dir: Dir }) {
+export function Arrow({ dir = "right" }: { dir?: Dir }) {
   return (
     <svg
       viewBox="0 0 16 16"
@@ -18,7 +18,7 @@ function Arrow({ dir }: { dir: Dir }) {
   );
 }
 
-/** The site's one secondary action: text with a gold underline that grows on hover. */
+/** The site's one secondary action: text on a soft gold underline that brightens across on hover. */
 export function LinkArrow({
   href,
   children,

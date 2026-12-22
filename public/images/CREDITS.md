@@ -16,6 +16,21 @@
 
 Replaced 2026-12-04 (client: the boardroom, conference-table and chairs photographs read as office rather than premium; then asked for Jodhpur-style tables and places, and for photographs that are not too dark). boardroom.jpg, conference-table.jpg and chairs.jpg were removed. A Jodhpur round (sandstone alcove, palace dome, blue city) was then replaced at the client's request with royal and elite halls and tables. Several are identifiable buildings: they illustrate the calibre of the room and are never captioned or described as a venue.
 
-All photographs are illustrative. Wikimedia files are CC0; Unsplash files are under the Unsplash License (https://unsplash.com/license).
+## Founder portraits
 
-All photographs are illustrative. None shows an India Table gathering, venue or participant.
+| File | Source |
+|---|---|
+| people/sidharth-sethi.jpg | Supplied by the client, 2026-12-22. Unmodified, 440 × 440. |
+| people/suneel-bishnoi.webp | Supplied by the client, 2026-12-22. Unmodified, 866 × 1024. |
+
+## The closing scene
+
+| File | Source |
+|---|---|
+| /film/table-wide.*, /film/table-wide-lit.webp, /film/table-tall.* | Made for this site, 2026-12-22: a computer-rendered room, modelled in `tools/table-film`. It shows no real place, object or event. State banquet and candlelit table photographs were looked at for reference; none was copied or used. |
+
+## Illustrative photographs
+
+All photographs outside `people/` are illustrative. Wikimedia files are CC0; Unsplash files are under the Unsplash License (https://unsplash.com/license).
+
+None of the illustrative photographs shows an India Table gathering, venue or participant.

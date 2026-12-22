@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { GradedImage } from "@/components/ui/GradedImage";
-import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { distinction, stages } from "@/content/site";
 import { warmImages } from "@/lib/motion";
@@ -16,10 +15,8 @@ import banquetHall from "@/public/images/banquet-hall.jpg";
 
 /** "Not a conference." / "Not a panel." / "A table." */
 const LINES = distinction.headline.split(/(?<=\.)\s/);
-const pad = (i: number) => String(i + 1).padStart(2, "0");
 /** One photograph per principle, in the order of distinction.principles. */
 const CARD_PHOTOS: StaticImageData[] = [library, twoChairs, redDiningRoom, banquetHall];
-const COUNT = pad(distinction.principles.length - 1);
 
 /**
  * [03] The Distinction. What it is not passes through a single line, while a
@@ -96,7 +93,7 @@ export function Distinction() {
             },
           })
           .to(card.querySelector(".stack-face"), { scale: 0.94, duration: 1 }, 0)
-          .to(card.querySelector(".stack-veil"), { opacity: 0.34, duration: 1 }, 0);
+          .to(card.querySelector(".stack-veil"), { opacity: 0.14, duration: 1 }, 0);
       });
       // Inside each card the body follows the title in.
       cards.forEach((card) =>
@@ -128,11 +125,10 @@ export function Distinction() {
         <div className="scene-pin py-32 lg:flex lg:h-svh lg:items-center lg:py-0">
           <div className={`${container} grid gap-16 lg:grid-cols-12 lg:items-center lg:gap-10`}>
             <div className="lg:col-span-7">
-              <RunningHead stage={stage} />
               <h2 id="distinction-title" className="sr-only">
                 {distinction.headline}
               </h2>
-              <p className="dist-lines mt-10 font-display text-h2 text-text lg:whitespace-nowrap" aria-hidden="true">
+              <p className="dist-lines font-display text-h2 text-text lg:whitespace-nowrap" aria-hidden="true">
                 {LINES.map((l, i) => (
                   <span key={l} className={`dist-line block ${i < 2 ? "dist-not" : ""}`}>
                     {l}
@@ -171,19 +167,13 @@ export function Distinction() {
                     className="h-full w-full"
                   />
                 </div>
+                {/* Title at the head, body at the foot: a covered card still shows its name, never a blank panel. */}
                 <div className="flex flex-col justify-between gap-12 p-8 md:p-14 lg:col-span-7 lg:p-16">
-                  <p className="stack-in label flex items-center gap-4 text-primary-raised" aria-hidden="true">
-                    <span className="tabular-nums">{pad(i)}</span>
-                    <span className="h-px w-10 bg-gold" />
-                    <span className="tabular-nums opacity-60">{COUNT}</span>
-                  </p>
-                  <div>
-                    <h3 className="stack-in max-w-[14ch] font-display text-statement text-balance text-primary">
-                      {/* Non-breaking hyphen: "two-way" never splits across lines. */}
-                      {p.title.replace(/-/g, "\u2011")}
-                    </h3>
-                    <p className="stack-in mt-8 max-w-[44ch] text-primary-raised">{p.body}</p>
-                  </div>
+                  <h3 className="stack-in max-w-[14ch] font-display text-statement text-balance text-primary">
+                    {/* Non-breaking hyphen: "two-way" never splits across lines. */}
+                    {p.title.replace(/-/g, "\u2011")}
+                  </h3>
+                  <p className="stack-in max-w-[44ch] text-primary-raised">{p.body}</p>
                 </div>
                 <span className="stack-veil pointer-events-none absolute inset-0 bg-primary opacity-0" aria-hidden="true" />
               </article>

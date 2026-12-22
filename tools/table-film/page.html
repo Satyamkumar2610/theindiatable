@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><body><script type=module>
+const log=m=>fetch('/log',{method:'POST',body:String(m)});
+window.onerror=(e)=>log('ERR '+e);
+const cv=document.createElement('canvas');const gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+const di=gl.getExtension('WEBGL_debug_renderer_info');await log(gl.getParameter(di.UNMASKED_RENDERER_WEBGL));
+gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_float_blend');gl.getExtension('OES_texture_float_linear');
+const VS='#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
+const prog=async fs=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){await log('SHADER '+gl.getShaderInfoLog(h));throw 1}gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){await log('LINK '+gl.getProgramInfoLog(p));throw 1}const u={};return {p,u:n=>u[n]??=gl.getUniformLocation(p,n)}};
+const T0=performance.now();const P=await prog(await (await fetch('/scene.glsl')).text());const Q=await prog(await (await fetch('/post.glsl')).text());await log('compiled '+Math.round(performance.now()-T0)+'ms');
+const tex=(w,h,f)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,b,w,h}};
+const wait=()=>new Promise(r=>{const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const f=()=>{const q=gl.clientWaitSync(s,0,0);if(q===gl.TIMEOUT_EXPIRED)setTimeout(f,1);else{gl.deleteSync(s);r()}};f()});
+gl.bindVertexArray(gl.createVertexArray());let A,Ns,Al,D,B,cw=0,ch=0;
+const post=(mode,src,dst,n,dir)=>{gl.useProgram(Q.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.b:null);gl.viewport(0,0,dst?dst.w:cw,dst?dst.h:ch);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(Q.u('uT'),0);gl.uniform1i(Q.u('uM'),mode);gl.uniform1f(Q.u('uN'),n||1);gl.uniform2f(Q.u('uD'),...(dir||[0,0]));gl.drawArrays(gl.TRIANGLES,0,3)};
+for(;;){const j=await (await fetch('/job')).json();if(!j)break;const t0=performance.now();const {w,h,spp}=j;
+ if(w!==cw||h!==ch){cw=w;ch=h;cv.width=w;cv.height=h;A=tex(w,h,gl.RGBA32F);Ns=tex(w,h,gl.RGBA32F);Al=tex(w,h,gl.RGBA32F);D=[tex(w,h,gl.RGBA16F),tex(w,h,gl.RGBA16F)];gl.bindFramebuffer(gl.FRAMEBUFFER,A.b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,Ns.t,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT2,gl.TEXTURE_2D,Al.t,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2]);B=[0,1,2].map(i=>[tex(w>>(2+i),h>>(2+i),gl.RGBA16F),tex(w>>(2+i),h>>(2+i),gl.RGBA16F)]);}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,A.b);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ const N=j.tiles||4;for(let s=0;s<spp;s++){for(let y=0;y<N;y++){gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,A.b);gl.viewport(0,0,w,h);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.enable(gl.SCISSOR_TEST);const y0=Math.floor(h*y/N),y1=Math.floor(h*(y+1)/N);gl.scissor(0,y0,w,y1-y0);
+   gl.uniform2f(P.u('uRes'),w,h);gl.uniform1i(P.u('uSample'),s+(j.seed||0)*4096);gl.uniform3f(P.u('uCam'),...j.cam);gl.uniform3f(P.u('uTgt'),...j.tgt);gl.uniform3f(P.u('uCam1'),...(j.cam1||j.cam));gl.uniform3f(P.u('uTgt1'),...(j.tgt1||j.tgt));gl.uniform2f(P.u('uShift'),...(j.shift||[0,0]));for(const [k,v] of [['uFov',j.fov],['uAper',j.aper],['uFocus',j.focus],['uLit',j.lit],['uChair',j.chair],['uAmb',j.amb],['uLamp',j.lamp??1]])gl.uniform1f(P.u(k),v);
+   gl.drawArrays(gl.TRIANGLES,0,3);await wait()}}
+ gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
+ // Glow textures left bound from the last frame would make WebGL refuse to draw into them.
+ for(const i of [1,2,3]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,null)}
+ gl.useProgram(Q.p);[['uNd',Ns,4],['uAl',Al,5]].forEach(([n,t,i])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(Q.u(n),i)});
+ post(3,A,D[0],spp);let a=D[0],b=D[1];for(const st of (j.steps||[1,2,4,8])){gl.useProgram(Q.p);gl.uniform1f(Q.u('uStep'),st);post(4,a,b,spp,[j.sig??3,0]);[a,b]=[b,a]}post(6,a,b,spp);for(let i=0;i<2;i++){[a,b]=[b,a];post(7,a,b,1)}const F=b;
+ post(0,F,B[0][0],1);post(5,B[0][0],B[1][0]);post(5,B[1][0],B[2][0]);
+ for(const [a,b] of B)for(let i=0;i<2;i++){post(1,a,b,1,[1/a.w,0]);post(1,b,a,1,[0,1/a.h])}
+ gl.useProgram(Q.p);B.forEach(([a],i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.uniform1i(Q.u('uB'+i),1+i)});gl.uniform1f(Q.u('uExp'),j.exp||1);
+ post(2,F,null,1);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await fetch('/save?n='+j.name,{method:'POST',body:blob});const ge=gl.getError();if(ge)await log('ERR gl '+ge+' in '+j.name);await log(j.name+' '+Math.round(performance.now()-t0)+'ms');}
+await fetch('/done');
+</script>

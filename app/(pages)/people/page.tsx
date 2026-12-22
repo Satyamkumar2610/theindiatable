@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Band } from "@/components/page/Band";
 import { CloseBand } from "@/components/page/CloseBand";
 import { PageHero } from "@/components/page/PageHero";
-import { Pending } from "@/components/page/Pending";
+import { Pending, showPending } from "@/components/page/Pending";
 import { FounderIndex } from "@/components/people/FounderIndex";
 import { Portrait } from "@/components/people/Portrait";
 import { SectionSeams } from "@/components/providers/SectionSeams";
@@ -22,13 +22,14 @@ export const metadata: Metadata = {
  */
 export default function PeoplePage() {
   const intent = isTodo(people.intent) ? null : people.intent;
+  const standfirst = intent ? <p>{intent}</p> : showPending ? <Pending>{people.intent}</Pending> : undefined;
   const last = people.founders.length - 1;
 
   return (
     <>
       <SectionSeams />
-      <PageHero title={people.headline} standfirst={intent ? <p>{intent}</p> : <Pending>{people.intent}</Pending>}>
-        <FounderIndex founders={people.founders} label={peoplePage.indexLabel} />
+      <PageHero title={people.headline} standfirst={standfirst}>
+        <FounderIndex founders={people.founders} label={peoplePage.indexLabel} flush={!standfirst} />
       </PageHero>
 
       {people.founders.map((f, i) => (

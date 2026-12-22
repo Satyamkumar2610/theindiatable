@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { MarkPieces } from "@/components/motif/MarkPieces";
-import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { idea, stages } from "@/content/site";
 import { useMotion } from "@/lib/use-motion";
@@ -49,7 +48,7 @@ export function Idea() {
     // The manifesto lights word by word as it is read (Scroll Reveal, no blur, no rotation).
     gsap.fromTo(
       q(".rw"),
-      { opacity: 0.2 },
+      { opacity: 0.46 },
       {
         opacity: 1,
         ease: "none",
@@ -66,8 +65,7 @@ export function Idea() {
       <div className="idea-stage scene relative" style={{ ["--scene-h" as string]: "200svh" }}>
         <div className="scene-pin flex min-h-svh flex-col justify-center py-28 lg:h-svh lg:py-0">
           <div className={container}>
-            <RunningHead stage={stage} className="text-center" />
-            <h2 id="idea-title" className="mt-10 text-center font-display text-h2 text-text">
+            <h2 id="idea-title" className="text-center font-display text-h2 text-text">
               <span className="block">{L1}</span>
               <span className="idea-l2 block">{L2}</span>
             </h2>

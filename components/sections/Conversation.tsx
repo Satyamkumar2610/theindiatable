@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import type { StaticImageData } from "next/image";
 import { GradedImage } from "@/components/ui/GradedImage";
-import { RunningHead } from "@/components/ui/RunningHead";
 import { Section, container } from "@/components/ui/Section";
 import { conversation, stages } from "@/content/site";
 import { warmImages } from "@/lib/motion";
@@ -15,7 +14,8 @@ import diningRoom from "@/public/images/dining-room-red-chairs.jpg";
 
 /** One photograph per beat, in the order of conversation.cards. */
 const PHOTOS: StaticImageData[] = [pen, hall, column, diningRoom];
-const pad = (i: number) => String(i + 1).padStart(2, "0");
+/** The beats at rest: quieter than the one being read, still above 4.5:1 on the green. */
+const REST = 0.7;
 
 /**
  * [05] The Conversation. The format in four beats. Desktop: the stage holds
@@ -37,7 +37,7 @@ export function Conversation() {
       warmImages(q(".conv-frame img"));
       const n = beats.length;
 
-      gsap.set(beats.slice(1), { opacity: 0.28 });
+      gsap.set(beats.slice(1), { opacity: REST });
       gsap.set(frames.slice(1), { clipPath: "inset(100% 0% 0% 0%)" });
 
       const tl = gsap.timeline({
@@ -51,17 +51,10 @@ export function Conversation() {
         const at = i * 0.25 - 0.08;
         tl.to(frames[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.14, ease: "power3.inOut" }, at)
           .to(imgs[i - 1], { yPercent: -6, duration: 0.14, ease: "power3.inOut" }, at)
-          .to(beats[i - 1], { opacity: 0.28, duration: 0.08 }, at + 0.03)
+          .to(beats[i - 1], { opacity: REST, duration: 0.08 }, at + 0.03)
           .to(beats[i], { opacity: 1, duration: 0.08 }, at + 0.05);
       }
-      // The frame counter follows the beat that holds the light.
-      const index = q(".conv-index")[0] as HTMLElement;
-      tl.eventCallback("onUpdate", () => {
-        const i = Math.min(n - 1, Math.floor((tl.progress() + 0.02) / 0.25));
-        const label = pad(i);
-        if (index.textContent !== label) index.textContent = label;
-      });
-      return () => (index.textContent = pad(0));
+      return;
     }
 
     (q(".conv-item") as HTMLElement[]).forEach((item) => {
@@ -79,8 +72,7 @@ export function Conversation() {
         <div className="scene-pin lg:h-svh">
           <div className={`${container} grid gap-16 py-32 lg:h-full lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-0`}>
             <div className="lg:col-span-5">
-              <RunningHead stage={stage} />
-              <h2 id="conversation-title" className="mt-10 font-display text-statement text-text">
+              <h2 id="conversation-title" className="font-display text-statement text-text">
                 {conversation.headline}
               </h2>
 
@@ -90,17 +82,14 @@ export function Conversation() {
                     <div className="conv-mframe relative mb-8 aspect-[4/3] overflow-hidden lg:hidden">
                       <GradedImage src={PHOTOS[i]} alt={card.imageAlt} fill sizes="100vw" placeholder="blur" className="h-full w-full" />
                     </div>
-                    <div className="conv-text grid grid-cols-[2.75rem_1fr] items-baseline gap-y-2">
-                      <span className="label text-gold-light" aria-hidden="true">
-                        {pad(i)}
-                      </span>
+                    <div className="conv-text grid gap-y-2">
                       <h3 className="text-h3 text-text">{card.label}</h3>
-                      <p className="col-start-2 max-w-[38ch] text-text-soft">{card.line}</p>
+                      <p className="max-w-[40ch] text-text-soft">{card.line}</p>
                     </div>
                   </li>
                 ))}
               </ol>
-              {conversation.noteConfirmed && <p className="stage-label mt-12">{conversation.note}</p>}
+              {conversation.noteConfirmed && <p className="mt-12 text-text-soft">{conversation.note}</p>}
             </div>
 
             <figure className="relative hidden lg:col-span-6 lg:col-start-7 lg:block" aria-hidden="true">
@@ -111,15 +100,9 @@ export function Conversation() {
                   </div>
                 ))}
               </div>
-              <figcaption className="mt-5 flex items-center gap-6">
-                <span className="label tabular-nums text-text">
-                  <span className="conv-index">01</span>
-                  <span className="text-text-soft"> / {pad(conversation.cards.length - 1)}</span>
-                </span>
-                <span className="relative h-px flex-1 bg-hairline">
-                  <span className="conv-progress absolute inset-0 origin-left bg-gold" />
-                </span>
-              </figcaption>
+              <span className="relative mt-6 block h-px bg-hairline">
+                <span className="conv-progress absolute inset-0 origin-left bg-gold" />
+              </span>
             </figure>
           </div>
         </div>

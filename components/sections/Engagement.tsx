@@ -1,97 +1,181 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { LockupMark } from "@/components/motif/LockupMark";
+import { useRef } from "react";
+import { TableFilm, film } from "@/components/motif/TableFilm";
 import { InviteButton } from "@/components/ui/Button";
 import { LinkArrow } from "@/components/ui/LinkArrow";
-import { RunningHead } from "@/components/ui/RunningHead";
-import { Section, container } from "@/components/ui/Section";
+import { Section } from "@/components/ui/Section";
 import { engagement, invitation, stages } from "@/content/site";
-import { canUseWebGL } from "@/lib/motion";
+import type { Film } from "@/lib/film";
 import { onFirstInteraction, useMotion } from "@/lib/use-motion";
 
-const Silk = dynamic(() => import("@/components/reactbits/Silk"), { ssr: false });
+/** Seconds the scene runs when it plays by itself, and how long it will wait for its pictures before starting. */
+const PLAY = 6;
+const PATIENCE = 2500;
 
 /**
- * [08] Engagement. The bookend: the silk room returns and the mark reassembles
- * whole (seat, table, figure, the T's closing). "The table is set." The one
- * gold action sits on the table's rule.
+ * [08] Engagement. "The table is set." The visitor is drawn back along a table
+ * for thirty as its candles catch, pair by pair, until the whole room is lit
+ * and one chair, at the near end, has been drawn back for them. Only then is
+ * the line spoken and the invitation offered.
+ * Desktop: the scroll moves the camera. Phones: it plays once.
  */
 export function Engagement() {
   const root = useRef<HTMLElement>(null);
   const stage = stages[7];
-  const [silk, setSilk] = useState(false);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    let seen = false;
-    let touched = false;
-    const go = () => seen && touched && canUseWebGL() && setSilk(true);
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        seen = true;
-        go();
-      }
-    }, { rootMargin: "200px" });
-    io.observe(el);
-    const off = onFirstInteraction(() => {
-      touched = true;
-      go();
+  useMotion(root, (el, { gsap, ScrollTrigger }, c) => {
+    const q = gsap.utils.selector(el);
+    const scene = q(".seat-stage")[0] as HTMLElement;
+    const box = q(".film")[0] as HTMLElement;
+    const canvas = q(".film-canvas")[0] as HTMLCanvasElement;
+    const still = q(".film-still")[0] as HTMLImageElement;
+    const cta = q(".eng-cta")[0] as HTMLElement;
+
+    // The finished photograph is enough for anyone saving data.
+    const thrifty = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const shape = c.desktop ? film.wide : film.tall;
+    canvas.width = shape.width;
+    canvas.height = shape.height;
+    const camera = { t: 0 };
+
+    // The player and its pictures are fetched once someone is reading, from three screens away.
+    let table: Film | undefined;
+    let gone = false;
+    let asked = false;
+    let settled: { ok: () => void; no: (e: unknown) => void };
+    const ready = new Promise<void>((ok, no) => (settled = { ok, no }));
+    const load = () => {
+      if (asked) return;
+      asked = true;
+      import("@/lib/film")
+        .then(({ createFilm }) => {
+          if (gone) return;
+          table = createFilm(canvas, still, shape.src, shape.lit);
+          table.seek(camera.t);
+          table.load();
+          return table.ready.then(settled.ok);
+        })
+        .catch((e) => settled.no(e));
+    };
+    let off = () => {};
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (thrifty || !entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        off = onFirstInteraction(load);
+        if (window.scrollY > 0) load();
+      },
+      { rootMargin: "300% 0px" },
+    );
+    io.observe(box);
+
+    // One second long in all: scrubbed across the scene, or stretched to PLAY seconds.
+    // The words wait for the last candle; the finished scene then holds for a beat.
+    const tl = gsap.timeline({
+      defaults: { ease: "power3.out" },
+      paused: !c.desktop,
+      scrollTrigger: c.desktop
+        ? { trigger: scene, start: "top 18%", end: "bottom 108%", scrub: true }
+        : undefined,
     });
+    if (!c.desktop) tl.timeScale(1 / PLAY);
+
+    tl.fromTo(camera, { t: 0 }, { t: 1, duration: 0.84, ease: c.desktop ? "none" : "sine.inOut", onUpdate: () => table?.seek(camera.t) }, 0)
+      .fromTo(q(".film-shade"), { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "none" }, 0.66)
+      .fromTo(q(".eng-title"), { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.13 }, 0.72)
+      .fromTo(q(".eng-body"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.1 }, 0.77)
+      .fromTo(cta, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.1 }, 0.81)
+      .fromTo(q(".eng-after"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.09 }, 0.85)
+      .to({}, { duration: 0.06 });
+
+    // No film: the finished photograph stands in, with every word on it. If the scene is still ahead it
+    // also gives up its scroll length, so nobody scrolls through a picture that does not move.
+    const settleForStill = () => {
+      box.dataset.still = "true";
+      tl.scrollTrigger?.kill(false, true);
+      tl.progress(1);
+      if (box.getBoundingClientRect().top < window.innerHeight) return;
+      scene.style.setProperty("--scene-h", "100svh");
+      ScrollTrigger.refresh();
+    };
+    if (thrifty) settleForStill();
+    else ready.catch(settleForStill);
+
+    let wait = 0;
+    if (!c.desktop) {
+      ScrollTrigger.create({
+        trigger: box,
+        start: "top 45%",
+        once: true,
+        onEnter: () => {
+          const start = () => {
+            window.clearTimeout(wait);
+            tl.play();
+          };
+          wait = window.setTimeout(start, PATIENCE);
+          ready.then(start, start);
+        },
+      });
+    }
+
+    // Reaching for the invitation turns up the lamp over the empty chair.
+    const lightOn = () => table?.light(true);
+    const lightOff = () => table?.light(false);
+    cta.addEventListener("pointerenter", lightOn);
+    cta.addEventListener("pointerleave", lightOff);
+    cta.addEventListener("focus", lightOn);
+    cta.addEventListener("blur", lightOff);
+
+    // A keyboard reaches the button before the scroll does: take the scene to its end, so focus is never on something unseen.
+    const settle = (e: FocusEvent) => {
+      if (tl.progress() > 0.98 || !(e.target as HTMLElement).matches(":focus-visible")) return;
+      if (c.desktop) tl.scrollTrigger?.scroll(tl.scrollTrigger.end);
+      else tl.progress(1);
+    };
+    el.addEventListener("focusin", settle);
+
     return () => {
+      el.removeEventListener("focusin", settle);
+      cta.removeEventListener("pointerenter", lightOn);
+      cta.removeEventListener("pointerleave", lightOff);
+      cta.removeEventListener("focus", lightOn);
+      cta.removeEventListener("blur", lightOff);
+      window.clearTimeout(wait);
       io.disconnect();
       off();
+      gone = true;
+      table?.destroy();
     };
-  }, []);
-
-  useMotion(root, (el, { gsap }) => {
-    const q = gsap.utils.selector(el);
-    gsap
-      .timeline({ scrollTrigger: { trigger: el.querySelector(".lockup"), start: "top 75%" } })
-      .from(q(".lk-head"), { scale: 0.3, autoAlpha: 0, transformOrigin: "53% 4.6%", duration: 0.8, ease: "expo.out" })
-      .from(q(".lk-rule"), { scaleX: 0, transformOrigin: "51.6% 87.1%", duration: 1.1, ease: "expo.out" }, 0.2)
-      .from(q(".lk-fig .lk-in"), { yPercent: 61, duration: 1, ease: "expo.out" }, 0.5)
-      .from(q(".lk-tl"), { xPercent: -11.4, autoAlpha: 0, duration: 1.1, ease: "expo.out" }, 0.85)
-      .from(q(".lk-tr"), { xPercent: 11.4, autoAlpha: 0, duration: 1.1, ease: "expo.out" }, 0.85)
-      .from(q(".lk-word, .lk-tag"), { autoAlpha: 0, y: 8, duration: 1, stagger: 0.25, ease: "power2.out" }, 1.2)
-      .from(q(".eng-copy > *"), { autoAlpha: 0, y: 12, duration: 0.8, stagger: 0.12, ease: "power2.out" }, 1.4);
   });
 
   return (
-    <Section ref={root} stage={stage} ground="black" className="isolate overflow-hidden">
-      <div className="absolute inset-0 -z-10" aria-hidden="true">
-        {silk && <Silk className="eng-silk absolute inset-0 h-full w-full" />}
-        <div className="arrival-vignette absolute inset-0" />
-      </div>
+    <Section ref={root} stage={stage} ground="black">
+      <div className="seat-stage scene" style={{ ["--scene-h" as string]: "330svh" }}>
+        <div className="scene-pin isolate overflow-hidden">
+          <TableFilm alt={engagement.tableAlt} />
 
-      <div className={`${container} flex min-h-svh flex-col items-center justify-center py-32 text-center lg:py-36`}>
-        <RunningHead stage={stage} />
-        <LockupMark className="lockup--static mt-10 w-[min(60vw,17rem)]" />
+          <div className="eng-copy">
+            <h2 id="engagement-title" className="eng-title font-display text-h2 text-text">
+              {engagement.headline}
+            </h2>
+            <p className="eng-body text-text-soft">{engagement.body}</p>
 
-        <div className="eng-copy mt-12 flex flex-col items-center">
-          <h2 id="engagement-title" className="font-display text-h2 text-text">
-            {engagement.headline}
-          </h2>
-          <p className="mt-8 max-w-[44ch] text-text-soft">{engagement.body}</p>
-
-          {/* The action sits on the table. */}
-          <div className="relative mt-14 flex w-full max-w-[40rem] items-center justify-center">
-            <span className="absolute inset-x-0 top-1/2 h-px bg-gold/50" aria-hidden="true" />
-            <InviteButton href={engagement.cta.href} className="relative">
+            <InviteButton href={engagement.cta.href} className="eng-cta">
               {engagement.cta.label}
             </InviteButton>
-          </div>
 
-          <ul className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:gap-10">
-            {engagement.intents.map((i) => (
-              <li key={i.intent}>
-                <LinkArrow href={i.href}>{i.label}</LinkArrow>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-12 max-w-[36ch] text-[0.95rem] text-text-soft">{invitation.promise}</p>
+            <div className="eng-after">
+              <ul className="eng-links">
+                {engagement.intents.map((i) => (
+                  <li key={i.intent}>
+                    <LinkArrow href={i.href}>{i.label}</LinkArrow>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-[0.95rem] text-text-soft">{invitation.promise}</p>
+            </div>
+          </div>
         </div>
       </div>
     </Section>

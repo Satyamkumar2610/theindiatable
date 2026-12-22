@@ -103,7 +103,7 @@ export function Arrival() {
         <div className="arrival-vignette absolute inset-0" />
       </div>
 
-      <div className="arrival-stage flex w-full flex-1 flex-col items-center px-6 pt-24 pb-10 text-center md:px-10 lg:pt-[max(5rem,10svh)] lg:pb-[4svh]">
+      <div className="arrival-stage flex w-full flex-1 flex-col items-center px-6 pt-24 pb-10 text-center md:px-10 lg:justify-center lg:pt-20 lg:pb-[2svh]">
         <LockupMark className="arrival-lockup" title={`${brand.name} — ${brand.tagline}`} />
 
         <h1 id="arrival-title" className="arrival-title mt-[6vh] font-display text-hero text-text lg:mt-[4svh]">
@@ -111,8 +111,8 @@ export function Arrival() {
           <span className="arrival-line2 block">{LINE2}</span>
         </h1>
 
-        <div className="arrival-after mt-8 flex flex-col items-center gap-8 lg:mt-[4svh] lg:flex-row lg:gap-14 lg:text-left">
-          <p className="max-w-[44ch] text-text-soft lg:max-w-[46ch]">{arrival.subline}</p>
+        <div className="arrival-after mt-8 flex flex-col items-center gap-8 lg:mt-[4svh] lg:gap-[4.5svh]">
+          <p className="max-w-[44ch] text-balance text-text-soft lg:max-w-[62ch]">{arrival.subline}</p>
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-10">
             <InviteButton href={arrival.cta.href}>{arrival.cta.label}</InviteButton>
             <LinkArrow
