@@ -183,7 +183,7 @@ export type Founder = {
   name: string;
   oneLiner: string;
   bio: string[];
-  /** Path under /public. Without one the card shows initials. TODO: client to supply Yashowardhan Tiwari's portrait. */
+  /** Path under /public. Without one the card shows initials. */
   portrait?: string;
 };
 
@@ -223,6 +223,7 @@ export const people = {
       slug: "yashowardhan-tiwari",
       name: "Yashowardhan Tiwari",
       oneLiner: "Program Manager, Office of the Vice Chancellor, Rishihood University",
+      portrait: "/images/people/yashowardhan-tiwari.jpg",
       bio: [
         "B.A. LL.B. (Hons.) graduate (Batch of 2020) of Jindal Global Law School (JGLS), O.P. Jindal Global University. After a brief period as a Graduate Research Immersion Program (GRIP) Scholar at JGLS, he completed his LL.M. (General Legal Studies) there as a Silver Medalist, ranked second in the 2021–22 cohort.",
         "Formerly a Research Fellow at India Foundation, one of the leading non-governmental think tanks shaping India’s foreign policy, where he played a central role in the Centre for Constitutional & Legal Studies (CCLS) and was at the forefront of ideating and organising several national and international conferences.",
@@ -237,9 +238,9 @@ export const people = {
 
 export const engagement = {
   headline: "The table is set.",
-  /** Text alternative for the closing scene (TableFilm), a rendered room and not a venue. Thirty is the upper end of room.number. */
-  tableAlt:
-    "A long dining table laid for thirty in a green panelled room, lit by candles. At the near end one chair has been drawn back.",
+  /** An illustrative photograph (see public/images/CREDITS.md). Never captioned or described as a venue. */
+  imageAlt:
+    "A long polished table in a wood-panelled room, under a leaded-glass skylight and an iron chandelier. One chair stands at the near end.",
   body: "Participation is by invitation. If you would like to be considered, to nominate someone, or to partner with The India Table, write to us.",
   intents: [
     { intent: "seat", label: "Request a seat", href: "/invitation?intent=seat" },

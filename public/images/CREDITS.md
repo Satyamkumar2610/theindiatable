@@ -13,8 +13,11 @@
 | hall.jpg | "Classical parliament interior (Unsplash).jpg" by Frederic Köberl, Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Classical_parliament_interior_(Unsplash).jpg | CC0 1.0. Downloaded at 1920px, unmodified. Used in [05]; alt text describes it as a hall, not as any named institution. |
 | column.jpg | "Greek architecture pillar (Unsplash).jpg" by Dogancan Ozturan, Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Greek_architecture_pillar_(Unsplash).jpg | CC0 1.0. Downloaded at 1920px, unmodified. Used in [05]. |
 | colonnade.jpg | "Hallway of marble arches (Unsplash).jpg" by Alex Holyoake, Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Hallway_of_marble_arches_(Unsplash).jpg | CC0 1.0. Downloaded at 1280px, unmodified. Used in [06]. |
+| council-room.jpg | "A dining room with a large wooden table and chairs" by Peter Herrmann, Unsplash — https://unsplash.com/photos/vre6yJGjnZE | Unsplash License. Downloaded 2026-12-22, resized to 3200px and graded: green shadows neutralised, midtones opened (JPEG q82). Used in [08]. |
 
 Replaced 2026-12-04 (client: the boardroom, conference-table and chairs photographs read as office rather than premium; then asked for Jodhpur-style tables and places, and for photographs that are not too dark). boardroom.jpg, conference-table.jpg and chairs.jpg were removed. A Jodhpur round (sandstone alcove, palace dome, blue city) was then replaced at the client's request with royal and elite halls and tables. Several are identifiable buildings: they illustrate the calibre of the room and are never captioned or described as a venue.
+
+Replaced 2026-12-22: the closing section [08] briefly used a computer-rendered dining table (client: blurry, stuttering, too green, a dinner table). It is now the still photograph council-room.jpg. The render and its source are in git history (250dc96).
 
 ## Founder portraits
 
@@ -22,12 +25,6 @@ Replaced 2026-12-04 (client: the boardroom, conference-table and chairs photogra
 |---|---|
 | people/sidharth-sethi.jpg | Supplied by the client, 2026-12-22. Unmodified, 440 × 440. |
 | people/suneel-bishnoi.webp | Supplied by the client, 2026-12-22. Unmodified, 866 × 1024. |
-
-## The closing scene
-
-| File | Source |
-|---|---|
-| /film/table-wide.*, /film/table-wide-lit.webp, /film/table-tall.* | Made for this site, 2026-12-22: a computer-rendered room, modelled in `tools/table-film`. It shows no real place, object or event. State banquet and candlelit table photographs were looked at for reference; none was copied or used. |
 
 ## Illustrative photographs
 

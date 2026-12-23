@@ -47,7 +47,7 @@ Visitors arrive cold from a forwarded link, often mid-day on a phone, sometimes 
 - `docs/concept-proposal.pdf`: the concept note (source of all positioning copy).
 - `docs/founding-team.pdf`: founding team bios (Sidharth Sethi, Suneel Bishnoi, Yashowardhan Tiwari). Updated by the text the client supplied on 2026-12-22, now in `content/site.ts`.
 - `docs/brand-preview.png`, `public/brand/*`: logo kit; foil lockup for OG/print only.
-- Absent and not to be fabricated: past Tables, participant or guest names, dates, venues, partners, testimonials, statistics beyond "20–30 participants per Table", a portrait of Yashowardhan Tiwari.
+- Absent and not to be fabricated: past Tables, participant or guest names, dates, venues, partners, testimonials, statistics beyond "20–30 participants per Table".
 
 ## Product Principles
 
